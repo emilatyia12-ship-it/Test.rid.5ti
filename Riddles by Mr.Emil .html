@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Riddles Game by Mr. Emil</title>
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg,#ffe0e0,#ffccbc,#ffab91);
+    text-align:center;
+}
+h1{
+    color:#d84315;
+}
+.game-box{
+    background:white;
+    width:85%;
+    margin:auto;
+    padding:25px;
+    border-radius:20px;
+    box-shadow:0 0 15px rgba(0,0,0,0.25);
+}
+.question{
+    font-size:20px;
+    margin:20px 0;
+    color:#bf360c;
+}
+.option{
+    background:#ffccbc;
+    padding:14px;
+    margin:10px auto;
+    width:70%;
+    border-radius:14px;
+    cursor:pointer;
+    font-size:18px;
+}
+.option:hover{
+    background:#ffab91;
+}
+button{
+    background:#d84315;
+    color:white;
+    padding:12px 30px;
+    border:none;
+    border-radius:14px;
+    cursor:pointer;
+    font-size:16px;
+}
+#score{
+    font-size:18px;
+    color:#bf360c;
+}
+.reward{
+    font-size:30px;
+    margin:15px 0;
+}
+</style>
+</head>
+<body>
+
+<h1>🧩 B2 Riddles by Mr. Emil 👨‍🏫</h1>
+
+<audio autoplay loop>
+<source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-10.mp3">
+</audio>
+
+<div class="game-box">
+<div class="question" id="q"></div>
+
+<div class="option" onclick="check(0)" id="o0"></div>
+<div class="option" onclick="check(1)" id="o1"></div>
+<div class="option" onclick="check(2)" id="o2"></div>
+
+<p class="reward" id="reward"></p>
+<p id="score">Score: 0</p>
+<button onclick="next()">Next ➡</button>
+</div>
+
+<audio id="correct">
+<source src="https://www.soundjay.com/human/sounds/applause-8.mp3">
+</audio>
+
+<audio id="wrong">
+<source src="https://www.soundjay.com/buttons/sounds/button-21.mp3">
+</audio>
+
+<script>
+let quiz = [
+{q:"I speak without a mouth and hear without ears. What am I?", o:["Echo","Shadow","Wind"], a:0},
+{q:"I’m tall when I’m young, and I’m short when I’m old. What am I?", o:["Candle","Tree","Pencil"], a:0},
+{q:"What has keys but can’t open locks?", o:["Piano","Map","Door"], a:0},
+{q:"What can travel around the world while staying in a corner?", o:["Stamp","Clock","Ball"], a:0},
+{q:"What has hands but can’t clap?", o:["Clock","Monkey","Glove"], a:0},
+
+{q:"I have branches, but no fruit, trunk or leaves. What am I?", o:["Bank","Tree","River"], a:0},
+{q:"What can you break, even if you never pick it up or touch it?", o:["Promise","Glass","Egg"], a:0},
+{q:"I’m always in front of you but can’t be seen. What am I?", o:["Future","Mirror","Shadow"], a:0},
+{q:"I have cities, but no houses; forests, but no trees; and water, but no fish. What am I?", o:["Map","Book","Globe"], a:0},
+{q:"What is so fragile that saying its name breaks it?", o:["Silence","Glass","Ice"], a:0},
+
+{q:"The more you take, the more you leave behind. What am I?", o:["Footsteps","Time","Air"], a:0},
+{q:"What has a head, a tail, but no body?", o:["Coin","Snake","Arrow"], a:0},
+{q:"I have one eye, but can’t see. What am I?", o:["Needle","Storm","Cyclops"], a:0},
+{q:"What begins with T, ends with T, and has T in it?", o:["Teapot","Tent","Toast"], a:0},
+{q:"I’m light as a feather, yet the strongest man can’t hold me for more than a few minutes. What am I?", o:["Breath","Feather","Air"], a:0},
+
+{q:"What has many teeth, but can’t bite?", o:["Comb","Saw","Zipper"], a:0},
+{q:"What goes up but never comes down?", o:["Age","Balloon","Smoke"], a:0},
+{q:"I’m found in socks, scarves and mittens; and often in the paws of playful kittens. What am I?", o:["Yarn","Wool","Thread"], a:0},
+{q:"I’m always hungry and will die if not fed, but whatever I touch will soon turn red. What am I?", o:["Fire","Lion","Rust"], a:0},
+{q:"What begins with an E, ends with an E, but only contains one letter?", o:["Envelope","Eye","Eel"], a:0},
+
+{q:"The more of me there is, the less you see. What am I?", o:["Darkness","Fog","Shadow"], a:0},
+{q:"What has a ring but no finger?", o:["Telephone","Bell","Tree"], a:0},
+{q:"I go up and down the stairs without moving. What am I?", o:["Carpet","Handrail","Elevator"], a:0},
+{q:"I have a neck but no head. What am I?", o:["Bottle","Shirt","Guitar"], a:0},
+{q:"What gets wetter the more it dries?", o:["Towel","Sponge","Rain"], a:0},
+
+{q:"I’m not alive, but I can grow; I don’t have lungs, but I need air. What am I?", o:["Fire","Plant","Rock"], a:0},
+{q:"I’m always coming but never arrive. What am I?", o:["Tomorrow","Train","Rain"], a:0},
+{q:"I have a bed but never sleep. What am I?", o:["River","Chair","Book"], a:0},
+{q:"I fly without wings. I cry without eyes. What am I?", o:["Cloud","Bat","Wind"], a:0},
+{q:"I can be cracked, made, told, and played. What am I?", o:["Joke","Egg","Code"], a:0}
+];
+
+let i=0, score=0;
+
+function shuffle(arr){
+  for(let j=arr.length-1; j>0; j--){
+    let k=Math.floor(Math.random()*(j+1));
+    [arr[j],arr[k]]=[arr[k],arr[j]];
+  }
+  return arr;
+}
+
+function load(){
+let current = shuffle([...quiz[i].o]); // shuffle options
+document.getElementById("q").innerHTML = quiz[i].q;
+document.getElementById("o0").innerHTML = current[0];
+document.getElementById("o1").innerHTML = current[1];
+document.getElementById("o2").innerHTML = current[2];
+// store correct answer index after shuffle
+quiz[i].currentAnswer = current.indexOf(quiz[i].o[quiz[i].a]);
+document.getElementById("reward").innerHTML = "";
+}
+
+function check(c){
+let rewardSymbols = ["⭐","😊","🎉","🌟","💫"];
+let randomReward = rewardSymbols[Math.floor(Math.random()*rewardSymbols.length)];
+
+if(c === quiz[i].currentAnswer){
+score++;
+document.getElementById("correct").play();
+document.getElementById("reward").innerHTML = randomReward + " Mr. Emil is proud of you 👏 " + randomReward;
+}else{
+document.getElementById("wrong").play();
+document.getElementById("reward").innerHTML = "❌ Try again!";
+}
+document.getElementById("score").innerHTML = "Score: " + score;
+}
+
+function next(){
+i++;
+if(i < quiz.length){
+load();
+}else{
+document.querySelector(".game-box").innerHTML =
+"<h2>🌟 Well Done! 🌟</h2><p>Your Score: "+score+" / "+quiz.length+"</p><p>Mr. Emil is very proud of you 👏✨🎉</p>";
+}
+}
+
+load();
+</script>
+
+</body>
+</html>
